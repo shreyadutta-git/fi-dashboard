@@ -1,0 +1,1712 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Financial Independence Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-annotation@3.0.1/dist/chartjs-plugin-annotation.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root {
+  --bg: #f4f6f4;
+  --card: #ffffff;
+  --border: #e2e8e0;
+  --t1: #111827;
+  --t2: #6b7280;
+  --t3: #9ca3af;
+  --g900: #14532d;
+  --g800: #166534;
+  --g700: #15803d;
+  --g200: #bbf7d0;
+  --g100: #dcfce7;
+  --g50: #f0fdf4;
+  --amber: #d97706;
+  --amber-bg: #fffbeb;
+  --blue: #1d4ed8;
+  --blue-bg: #eff6ff;
+  --purple: #7c3aed;
+  --purple-bg: #f5f3ff;
+  --red: #dc2626;
+  --red-bg: #fef2f2;
+  --shadow: 0 1px 3px rgba(0,0,0,0.07), 0 1px 2px rgba(0,0,0,0.04);
+  --shadow-md: 0 4px 12px rgba(0,0,0,0.08), 0 2px 4px rgba(0,0,0,0.04);
+}
+*,*::before,*::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--t1);
+  font-size: 13.5px;
+  line-height: 1.5;
+  min-height: 100vh;
+}
+
+/* ── HEADER ── */
+.hdr {
+  background: var(--card);
+  border-bottom: 1px solid var(--border);
+  padding: 0 24px;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 200;
+  box-shadow: var(--shadow);
+}
+.hdr-title {
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--g900);
+  letter-spacing: -0.4px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.hdr-title svg { width: 22px; height: 22px; flex-shrink: 0; }
+.pill-toggle {
+  display: flex;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 3px;
+  gap: 2px;
+}
+.pill-btn {
+  padding: 5px 14px;
+  border-radius: 6px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--t2);
+  transition: all 0.15s;
+  white-space: nowrap;
+}
+.pill-btn.active {
+  background: var(--card);
+  color: var(--t1);
+  box-shadow: var(--shadow);
+}
+
+/* ── MAIN WRAP ── */
+.wrap {
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 20px 20px 40px;
+}
+
+/* ── TOP BAR ── */
+.top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.top-bar-left { display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* ── BUTTONS ── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--t1);
+  transition: all 0.15s;
+  white-space: nowrap;
+}
+.btn:hover { background: var(--bg); border-color: var(--g700); }
+.btn-primary {
+  background: var(--g900);
+  color: #fff;
+  border-color: var(--g900);
+}
+.btn-primary:hover { background: var(--g800); border-color: var(--g800); }
+.btn-sm { padding: 4px 10px; font-size: 11.5px; }
+
+/* ── MODE BANNER ── */
+.mode-banner {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 18px;
+  margin-bottom: 18px;
+  display: flex;
+  align-items: flex-start;
+  gap: 20px;
+  flex-wrap: wrap;
+  box-shadow: var(--shadow);
+}
+.mode-toggle-wrap { display: flex; flex-direction: column; gap: 6px; }
+.mode-lbl {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: var(--t2);
+}
+.mode-pill {
+  display: flex;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 3px;
+  gap: 2px;
+}
+.mode-pill-btn {
+  padding: 6px 22px;
+  border-radius: 6px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--t2);
+  transition: all 0.15s;
+}
+.mode-pill-btn.active {
+  background: var(--g900);
+  color: #fff;
+  box-shadow: 0 1px 4px rgba(20,83,45,0.3);
+}
+.mode-notes {
+  font-size: 12px;
+  color: var(--t2);
+  line-height: 1.7;
+  flex: 1;
+}
+.mode-notes b { color: var(--t1); font-weight: 600; }
+.mode-note-active {
+  margin-top: 3px;
+  font-size: 11.5px;
+  color: var(--g700);
+  font-weight: 500;
+}
+.lock-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  background: #f3f4f6;
+  color: var(--t2);
+  border-radius: 4px;
+  padding: 1px 6px;
+  font-size: 10.5px;
+  font-weight: 600;
+  margin-left: 4px;
+}
+
+/* ── GRID LAYOUT ── */
+.main-grid {
+  display: grid;
+  grid-template-columns: 300px 1fr;
+  gap: 20px;
+  align-items: start;
+}
+@media (max-width: 880px) {
+  .main-grid { grid-template-columns: 1fr; }
+}
+
+/* ── SIDEBAR ── */
+.sidebar { display: flex; flex-direction: column; gap: 14px; }
+.icard {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px;
+  box-shadow: var(--shadow);
+}
+.icard-title {
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.7px;
+  color: var(--t2);
+  margin-bottom: 11px;
+}
+.igroup { display: flex; flex-direction: column; gap: 10px; }
+.irow { display: flex; flex-direction: column; gap: 3px; }
+.ilabel {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--t2);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.ifield {
+  width: 100%;
+  padding: 7px 10px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  font-family: inherit;
+  font-size: 13px;
+  color: var(--t1);
+  background: var(--bg);
+  transition: border-color 0.15s, background 0.15s;
+  -moz-appearance: textfield;
+}
+.ifield::-webkit-inner-spin-button, .ifield::-webkit-outer-spin-button { -webkit-appearance: none; }
+.ifield:focus { outline: none; border-color: var(--g700); background: var(--card); }
+.ifield:disabled { opacity: 0.45; cursor: not-allowed; background: #f9fafb; }
+.ipfx { position: relative; }
+.ipfx-sym {
+  position: absolute;
+  left: 9px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--t2);
+  font-size: 12.5px;
+  pointer-events: none;
+}
+.ipfx .ifield { padding-left: 20px; }
+.sfx-wrap { position: relative; }
+.sfx-sym {
+  position: absolute;
+  right: 9px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--t2);
+  font-size: 11px;
+  pointer-events: none;
+}
+.sfx-wrap .ifield { padding-right: 26px; }
+
+/* sliders */
+.slider-row { display: flex; align-items: center; gap: 10px; }
+.slider {
+  flex: 1;
+  -webkit-appearance: none;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--border);
+  outline: none;
+  cursor: pointer;
+}
+.slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--g800);
+  cursor: pointer;
+  box-shadow: 0 0 0 2px white, 0 0 0 3px var(--g700);
+}
+.slider::-moz-range-thumb {
+  width: 16px; height: 16px;
+  border-radius: 50%;
+  background: var(--g800);
+  cursor: pointer;
+  border: none;
+}
+.slider:disabled { opacity: 0.35; cursor: not-allowed; }
+.slider-val {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--t1);
+  min-width: 52px;
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* benefit mode */
+.bm-group { display: flex; gap: 4px; margin-bottom: 8px; }
+.bm-btn {
+  flex: 1;
+  padding: 5px 6px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--t2);
+  transition: all 0.15s;
+  text-align: center;
+}
+.bm-btn.active {
+  background: var(--g50);
+  border-color: var(--g700);
+  color: var(--g800);
+  font-weight: 700;
+}
+
+/* ── CONTENT AREA ── */
+.content { display: flex; flex-direction: column; gap: 18px; }
+
+/* ── SUMMARY ── */
+.summary-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px 20px;
+  box-shadow: var(--shadow);
+}
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 14px;
+}
+.sitem { display: flex; flex-direction: column; gap: 2px; }
+.slbl {
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--t2);
+}
+.sval {
+  font-size: 21px;
+  font-weight: 800;
+  color: var(--t1);
+  letter-spacing: -0.7px;
+  line-height: 1.2;
+}
+.ssub { font-size: 11px; color: var(--t3); margin-top: 1px; }
+
+/* ── MILESTONES ── */
+.milestone-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+@media (max-width: 640px) {
+  .milestone-grid { grid-template-columns: 1fr; }
+}
+.mcard {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px;
+  position: relative;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+.mcard::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+}
+.mcard.coast::before { background: var(--amber); }
+.mcard.full-fi::before { background: var(--blue); }
+.mcard.trad::before { background: var(--purple); }
+.mtype {
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  margin-bottom: 6px;
+}
+.mcard.coast .mtype { color: var(--amber); }
+.mcard.full-fi .mtype { color: var(--blue); }
+.mcard.trad .mtype { color: var(--purple); }
+.mamount {
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -1px;
+  color: var(--t1);
+  line-height: 1.1;
+  margin-bottom: 5px;
+}
+.mdesc {
+  font-size: 11.5px;
+  color: var(--t2);
+  line-height: 1.45;
+  margin-bottom: 12px;
+  min-height: 34px;
+}
+.mstatus {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 700;
+}
+.mstatus.on-track { background: var(--g100); color: var(--g800); }
+.mstatus.off-track { background: var(--red-bg); color: var(--red); }
+.mprog {
+  height: 3px;
+  background: var(--border);
+  border-radius: 2px;
+  overflow: hidden;
+  margin-top: 10px;
+}
+.mprog-fill {
+  height: 100%;
+  border-radius: 2px;
+  transition: width 0.4s ease;
+  max-width: 100%;
+}
+
+/* ── CHART ── */
+.chart-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px 20px 16px;
+  box-shadow: var(--shadow);
+}
+.chart-hdr {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.chart-title { font-size: 14px; font-weight: 700; }
+.chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.leg-item {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--t2);
+}
+.leg-line { width: 18px; height: 0; flex-shrink: 0; }
+.chart-wrap { position: relative; height: 320px; }
+
+/* ── BRIDGE ── */
+.bridge-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px 20px;
+  box-shadow: var(--shadow);
+}
+.bridge-title { font-size: 14px; font-weight: 700; margin-bottom: 14px; }
+.bridge-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 14px;
+}
+.bitem { display: flex; flex-direction: column; gap: 2px; }
+.blbl {
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--t2);
+}
+.bval {
+  font-size: 19px;
+  font-weight: 800;
+  color: var(--t1);
+  letter-spacing: -0.5px;
+}
+.bsub { font-size: 11px; color: var(--t3); }
+
+/* ── DEBUG ── */
+.debug-wrap { margin-top: 12px; }
+.debug-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: transparent;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 12px;
+  color: var(--t2);
+  transition: all 0.15s;
+}
+.debug-btn:hover { background: var(--card); color: var(--t1); }
+.debug-panel {
+  display: none;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+  margin-top: 10px;
+  box-shadow: var(--shadow);
+}
+.debug-panel.open { display: block; }
+.debug-inner {
+  font-family: 'Menlo', 'Monaco', 'Courier New', monospace;
+  font-size: 12px;
+}
+.drow {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 5px 0;
+  border-bottom: 1px solid var(--bg);
+  gap: 12px;
+}
+.drow:last-child { border-bottom: none; }
+.dkey { color: var(--t2); flex-shrink: 0; }
+.dval { font-weight: 700; color: var(--t1); text-align: right; }
+.dsep { border: none; border-top: 1px solid var(--border); margin: 4px 0; }
+
+/* ── DISCLAIMER ── */
+.disclaimer {
+  text-align: center;
+  font-size: 11px;
+  color: var(--t3);
+  padding: 20px 0 8px;
+  line-height: 1.6;
+}
+.badge-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--g50);
+  color: var(--g800);
+  border-radius: 20px;
+  padding: 3px 12px;
+  font-size: 10.5px;
+  font-weight: 700;
+  margin-top: 6px;
+  border: 1px solid var(--g200);
+}
+
+/* ── TOOLTIP ── */
+.tip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  cursor: help;
+}
+.tip-icon {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--border);
+  color: var(--t2);
+  font-size: 9px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.tip-box {
+  visibility: hidden;
+  opacity: 0;
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: #1a2e1a;
+  color: #fff;
+  border-radius: 8px;
+  padding: 8px 12px;
+  width: 200px;
+  font-size: 11.5px;
+  font-weight: 400;
+  line-height: 1.5;
+  z-index: 500;
+  pointer-events: none;
+  transition: opacity 0.15s;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+}
+.tip-box::after {
+  content: '';
+  position: absolute;
+  top: 100%; left: 50%;
+  transform: translateX(-50%);
+  border: 5px solid transparent;
+  border-top-color: #1a2e1a;
+}
+.tip:hover .tip-box { visibility: visible; opacity: 1; }
+
+/* ── MODAL ── */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.45);
+  z-index: 1000;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.modal-overlay.open { display: flex; }
+.modal {
+  background: var(--card);
+  border-radius: 16px;
+  padding: 24px;
+  width: 480px;
+  max-width: 100%;
+  max-height: 80vh;
+  overflow-y: auto;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+}
+.modal-hdr {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 18px;
+}
+.modal-title { font-size: 17px; font-weight: 800; }
+.modal-close {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 18px;
+  color: var(--t2);
+  line-height: 1;
+  padding: 2px 6px;
+  border-radius: 4px;
+  transition: background 0.15s;
+}
+.modal-close:hover { background: var(--bg); }
+.sc-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  margin-bottom: 8px;
+  gap: 10px;
+}
+.sc-info { flex: 1; min-width: 0; }
+.sc-name { font-weight: 700; font-size: 13.5px; }
+.sc-details { font-size: 11.5px; color: var(--t2); margin-top: 2px; }
+.sc-actions { display: flex; gap: 6px; flex-shrink: 0; }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 600px) {
+  .wrap { padding: 12px 12px 32px; }
+  .hdr { padding: 0 14px; }
+  .hdr-title { font-size: 15px; }
+  .sval { font-size: 18px; }
+  .mamount { font-size: 22px; }
+  .chart-legend { gap: 8px; }
+}
+
+/* divider in summary */
+.sdivider {
+  width: 1px;
+  background: var(--border);
+  align-self: stretch;
+  margin: 0 4px;
+}
+@media (max-width: 600px) { .sdivider { display: none; } }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="hdr">
+  <div class="hdr-title">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline>
+      <polyline points="16 7 22 7 22 13"></polyline>
+    </svg>
+    Financial Independence Dashboard
+  </div>
+  <div class="pill-toggle" id="country-toggle">
+    <button class="pill-btn active" id="btn-us" onclick="setCountry('US')">🇺🇸 US</button>
+    <button class="pill-btn" id="btn-ca" onclick="setCountry('CA')">🇨🇦 CA</button>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <!-- TOP BAR -->
+  <div class="top-bar">
+    <div class="top-bar-left">
+      <button class="btn" onclick="copyState()">
+        <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+        Copy
+      </button>
+      <button class="btn" onclick="openScenarios()">
+        <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+        Scenarios
+      </button>
+      <button class="btn" onclick="resetState()">
+        <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+        Reset
+      </button>
+    </div>
+    <button class="btn btn-primary" id="pdf-btn" onclick="exportPDF()">
+      <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      Export PDF
+    </button>
+  </div>
+
+  <!-- MODE BANNER -->
+  <div class="mode-banner">
+    <div class="mode-toggle-wrap">
+      <div class="mode-lbl">Dollar Basis</div>
+      <div class="mode-pill">
+        <button class="mode-pill-btn active" id="btn-real" onclick="setMode('real')">Real</button>
+        <button class="mode-pill-btn" id="btn-nominal" onclick="setMode('nominal')">Nominal</button>
+      </div>
+    </div>
+    <div class="mode-notes">
+      <span><b>Real dollars</b> = today's purchasing power, adjusted for inflation.</span><br>
+      <span><b>Nominal dollars</b> = future dollars, not adjusted for inflation.</span>
+      <div class="mode-note-active" id="mode-active-note"></div>
+    </div>
+  </div>
+
+  <!-- MAIN GRID -->
+  <div class="main-grid">
+
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+
+      <!-- Profile -->
+      <div class="icard">
+        <div class="icard-title">Profile</div>
+        <div class="igroup">
+          <div class="irow">
+            <label class="ilabel">Current Age</label>
+            <input type="number" class="ifield" id="i-currentAge" min="18" max="80">
+          </div>
+          <div class="irow">
+            <label class="ilabel">Target Retirement Age</label>
+            <input type="number" class="ifield" id="i-targetAge" min="18" max="90">
+          </div>
+          <div class="irow">
+            <label class="ilabel">Benefit Start Age</label>
+            <input type="number" class="ifield" id="i-benefitAge" min="55" max="75">
+          </div>
+          <div class="irow">
+            <label class="ilabel">Stop Contributing Age</label>
+            <input type="number" class="ifield" id="i-stopAge" min="18" max="90">
+            <div style="font-size:11px;color:var(--t3);margin-top:2px;">Should be ≤ your target retirement age</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Portfolio -->
+      <div class="icard">
+        <div class="icard-title">Portfolio &amp; Spending</div>
+        <div class="igroup">
+          <div class="irow">
+            <label class="ilabel">
+              Current Portfolio
+              <span class="tip">
+                <span class="tip-icon">?</span>
+                <span class="tip-box">Include only investable assets (stocks, bonds, ETFs, savings accounts). Exclude home equity, vehicles, and other non-liquid assets.</span>
+              </span>
+            </label>
+            <div class="ipfx">
+              <span class="ipfx-sym">$</span>
+              <input type="number" class="ifield" id="i-portfolio" min="0" step="1000">
+            </div>
+          </div>
+          <div class="irow">
+            <label class="ilabel">Monthly Contribution</label>
+            <div class="ipfx">
+              <span class="ipfx-sym">$</span>
+              <input type="number" class="ifield" id="i-monthly" min="0" step="100">
+            </div>
+          </div>
+          <div class="irow">
+            <label class="ilabel">Annual Spending</label>
+            <div class="ipfx">
+              <span class="ipfx-sym">$</span>
+              <input type="number" class="ifield" id="i-spending" min="0" step="1000">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Returns -->
+      <div class="icard">
+        <div class="icard-title">Returns &amp; Rates</div>
+        <div class="igroup">
+          <div class="irow">
+            <label class="ilabel">
+              Expected Return
+              <span class="tip">
+                <span class="tip-icon">?</span>
+                <span class="tip-box">Nominal annual return on your portfolio. Historical US stock market average is ~10%. A balanced 60/40 portfolio averages ~7-8%.</span>
+              </span>
+            </label>
+            <div class="slider-row">
+              <input type="range" class="slider" id="sl-return" min="1" max="15" step="0.5">
+              <span class="slider-val" id="sv-return">7.0%</span>
+            </div>
+          </div>
+          <div class="irow">
+            <label class="ilabel">
+              Inflation Rate
+              <span id="lock-badge" class="lock-badge" style="display:none;">🔒 locked</span>
+              <span class="tip">
+                <span class="tip-icon">?</span>
+                <span class="tip-box">Expected annual inflation. In Real mode this converts nominal returns to real (purchasing-power) returns. Locked to 0% in Nominal mode.</span>
+              </span>
+            </label>
+            <div class="slider-row">
+              <input type="range" class="slider" id="sl-inflation" min="0" max="8" step="0.5">
+              <span class="slider-val" id="sv-inflation">3.0%</span>
+            </div>
+          </div>
+          <div class="irow">
+            <label class="ilabel">
+              Safe Withdrawal Rate
+              <span class="tip">
+                <span class="tip-icon">?</span>
+                <span class="tip-box">The % of your portfolio you withdraw annually in retirement. The "4% rule" (Trinity Study) is a common starting point. Lower = more conservative.</span>
+              </span>
+            </label>
+            <div class="slider-row">
+              <input type="range" class="slider" id="sl-swr" min="2" max="6" step="0.25">
+              <span class="slider-val" id="sv-swr">4.00%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Lump Sum -->
+      <div class="icard">
+        <div class="icard-title">Lump Sum Event</div>
+        <div class="igroup">
+          <div class="irow">
+            <label class="ilabel">Age at Event</label>
+            <input type="number" class="ifield" id="i-lumpAge" min="18" max="90">
+          </div>
+          <div class="irow">
+            <label class="ilabel">Amount (0 = none)</label>
+            <div class="ipfx">
+              <span class="ipfx-sym">$</span>
+              <input type="number" class="ifield" id="i-lumpAmt" min="0" step="1000">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Benefits -->
+      <div class="icard">
+        <div class="icard-title" id="benefits-title">Government Benefits</div>
+        <div class="bm-group">
+          <button class="bm-btn active" id="bm-avg" onclick="setBenefitMode('avg')">Average</button>
+          <button class="bm-btn" id="bm-max" onclick="setBenefitMode('max')">Maximum</button>
+          <button class="bm-btn" id="bm-custom" onclick="setBenefitMode('custom')">Custom</button>
+        </div>
+        <div id="benefit-display" style="font-size:12.5px;color:var(--t2);margin-bottom:6px;"></div>
+        <div class="irow" id="custom-benefit-row" style="display:none;">
+          <label class="ilabel">Annual Benefit</label>
+          <div class="ipfx">
+            <span class="ipfx-sym">$</span>
+            <input type="number" class="ifield" id="i-customBenefit" min="0" step="500">
+          </div>
+        </div>
+        <div style="margin-top:8px;font-size:11px;color:var(--t2);line-height:1.5;" id="benefit-note"></div>
+      </div>
+
+    </div><!-- /sidebar -->
+
+    <!-- CONTENT -->
+    <div class="content">
+
+      <!-- Summary -->
+      <div class="summary-card">
+        <div class="summary-grid" id="summary-grid"></div>
+      </div>
+
+      <!-- Milestones -->
+      <div class="milestone-grid">
+        <div class="mcard coast">
+          <div class="mtype">Coast FI</div>
+          <div class="mamount" id="m-coast-amt">—</div>
+          <div class="mdesc" id="m-coast-desc">Amount needed today to reach Full FI by retirement age without further contributions.</div>
+          <div class="mstatus" id="m-coast-status">—</div>
+          <div class="mprog"><div class="mprog-fill" id="m-coast-prog" style="background:var(--amber)"></div></div>
+        </div>
+        <div class="mcard full-fi">
+          <div class="mtype">Full FI</div>
+          <div class="mamount" id="m-full-amt">—</div>
+          <div class="mdesc" id="m-full-desc">Portfolio to fund all spending at SWR — no government benefits assumed.</div>
+          <div class="mstatus" id="m-full-status">—</div>
+          <div class="mprog"><div class="mprog-fill" id="m-full-prog" style="background:var(--blue)"></div></div>
+        </div>
+        <div class="mcard trad">
+          <div class="mtype">Traditional Retirement</div>
+          <div class="mamount" id="m-trad-amt">—</div>
+          <div class="mdesc" id="m-trad-desc">Portfolio needed after government benefits reduce the required spending gap.</div>
+          <div class="mstatus" id="m-trad-status">—</div>
+          <div class="mprog"><div class="mprog-fill" id="m-trad-prog" style="background:var(--purple)"></div></div>
+        </div>
+      </div>
+
+      <!-- Chart -->
+      <div class="chart-card">
+        <div class="chart-hdr">
+          <div class="chart-title">Portfolio Projection</div>
+          <div class="chart-legend">
+            <div class="leg-item">
+              <div class="leg-line" style="border-top:2.5px solid #14532d;"></div>
+              <span>Projected Portfolio</span>
+            </div>
+            <div class="leg-item">
+              <div class="leg-line" style="border-top:2px dashed #d97706;"></div>
+              <span>Coast FI</span>
+            </div>
+            <div class="leg-item">
+              <div class="leg-line" style="border-top:2px dashed #1d4ed8;"></div>
+              <span>Full FI</span>
+            </div>
+            <div class="leg-item">
+              <div class="leg-line" style="border-top:2px dashed #7c3aed;"></div>
+              <span>Traditional Ret.</span>
+            </div>
+          </div>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="fi-chart"></canvas>
+        </div>
+      </div>
+
+      <!-- Bridge -->
+      <div class="bridge-card">
+        <div class="bridge-title">Retirement Bridge Analysis</div>
+        <div class="bridge-grid" id="bridge-grid"></div>
+      </div>
+
+    </div><!-- /content -->
+  </div><!-- /main-grid -->
+
+  <!-- Debug -->
+  <div class="debug-wrap">
+    <button class="debug-btn" onclick="toggleDebug()">
+      <span id="debug-chevron">▶</span>
+      Show math verification
+    </button>
+    <div class="debug-panel" id="debug-panel">
+      <div class="debug-inner" id="debug-inner"></div>
+    </div>
+  </div>
+
+  <!-- Disclaimer -->
+  <div class="disclaimer">
+    For educational and planning purposes only. Not financial advice.<br>
+    Consult a licensed financial advisor before making investment decisions. Returns are not guaranteed.
+    <br><span class="badge-pill">📊 FI Dashboard · Educational Tool</span>
+  </div>
+
+</div><!-- /wrap -->
+
+<!-- Scenarios Modal -->
+<div class="modal-overlay" id="sc-modal">
+  <div class="modal">
+    <div class="modal-hdr">
+      <div class="modal-title">Saved Scenarios</div>
+      <button class="modal-close" onclick="closeScenarios()">✕</button>
+    </div>
+    <div id="sc-list"></div>
+    <button class="btn btn-primary" onclick="saveScenario()" style="width:100%;justify-content:center;margin-top:14px;">
+      + Save Current as Scenario
+    </button>
+  </div>
+</div>
+
+<script>
+/* ═══════════════════════════════════════
+   STATE
+═══════════════════════════════════════ */
+const US_DEF = {
+  benefitAvg: 21600,   // ~$1,800/mo avg Social Security
+  benefitMax: 45600,   // ~$3,800/mo max Social Security
+  benefitStartAge: 67,
+  label: 'Social Security',
+};
+const CA_DEF = {
+  benefitAvg: 18000,   // ~$800 CPP + $700 OAS avg
+  benefitMax: 24000,   // ~$1,300 CPP + $700 OAS max
+  benefitStartAge: 65,
+  label: 'CPP / OAS',
+};
+
+const DEFAULTS = {
+  country: 'US',
+  mode: 'real',          // 'real' | 'nominal'
+  currentAge: 35,
+  targetAge: 55,
+  benefitAge: 67,
+  stopAge: 55,
+  portfolio: 250000,
+  monthly: 2000,
+  spending: 80000,
+  returnRate: 0.07,
+  inflation: 0.03,
+  swr: 0.04,
+  lumpAge: 45,
+  lumpAmt: 0,
+  benefitMode: 'avg',  // 'avg' | 'max' | 'custom'
+  customBenefit: 20000,
+};
+
+let S = { ...DEFAULTS };
+let scenarios = [];
+let fiChart = null;
+
+/* ═══════════════════════════════════════
+   MATH ENGINE  –  single source of truth
+═══════════════════════════════════════ */
+function compute(s) {
+  const cdef = s.country === 'US' ? US_DEF : CA_DEF;
+
+  // Effective return
+  const effReturn = s.mode === 'real'
+    ? (1 + s.returnRate) / (1 + s.inflation) - 1
+    : s.returnRate;
+
+  // Annual benefit (today's $, both modes treat input as same basis)
+  let annualBenefit = 0;
+  if (s.benefitMode === 'avg')    annualBenefit = cdef.benefitAvg;
+  else if (s.benefitMode === 'max') annualBenefit = cdef.benefitMax;
+  else                            annualBenefit = s.customBenefit || 0;
+
+  // Targets
+  const safeSwr = Math.max(s.swr, 0.001);
+  const fullFI  = s.spending / safeSwr;
+  const gap     = Math.max(s.spending - annualBenefit, 0);
+  const tradFI  = gap / safeSwr;
+  const yrs     = Math.max(s.targetAge - s.currentAge, 0);
+  const coastFI = yrs > 0
+    ? fullFI / Math.pow(1 + effReturn, yrs)
+    : fullFI;
+
+  // Projection
+  const annualContrib = s.monthly * 12;
+  const MAX_AGE = 90;
+  const path = [];
+  let pf = s.portfolio;
+
+  // Lump sum at current age (before loop)
+  if (s.lumpAge === s.currentAge && s.lumpAmt > 0) pf += s.lumpAmt;
+  path.push({ age: s.currentAge, pf: Math.max(0, pf) });
+
+  let projFullAge = null;
+  let projTradAge = null;
+
+  for (let age = s.currentAge + 1; age <= MAX_AGE; age++) {
+    if (age === s.lumpAge && s.lumpAmt > 0) pf += s.lumpAmt;
+    if (age <= s.stopAge) pf += annualContrib;
+    pf *= (1 + effReturn);
+    const safe = Math.max(0, pf);
+    path.push({ age, pf: safe });
+    if (projFullAge === null && safe >= fullFI)  projFullAge = age;
+    if (projTradAge === null && safe >= tradFI)  projTradAge = age;
+  }
+
+  const pfAtTarget = (path.find(d => d.age === s.targetAge) || path[path.length - 1]).pf;
+
+  const isCoast    = s.portfolio >= coastFI;
+  const isFullOn   = pfAtTarget >= fullFI;
+  const isTradOn   = pfAtTarget >= tradFI;
+  const bridgeYrs  = Math.max(0, s.benefitAge - s.targetAge);
+
+  const bundle = {
+    effReturn, annualBenefit, annualContrib,
+    fullFI, tradFI, coastFI, gap,
+    path, pfAtTarget,
+    projFullAge, projTradAge,
+    isCoast, isFullOn, isTradOn,
+    bridgeYrs,
+    // echoed inputs
+    spending: s.spending,
+    swr: s.swr,
+    mode: s.mode,
+    country: s.country,
+  };
+
+  // Debug console
+  console.log('[FI Bundle]', {
+    mode: s.mode, country: s.country,
+    spending: '$' + fmt(s.spending),
+    benefit: '$' + fmt(annualBenefit),
+    effReturn: pct(effReturn),
+    fullFI: '$' + fmt(fullFI),
+    tradFI: '$' + fmt(tradFI),
+    coastFI: '$' + fmt(coastFI),
+    pfAtTarget: '$' + fmt(pfAtTarget),
+    projFullAge: projFullAge ?? '90+',
+    projTradAge: projTradAge ?? '90+',
+    isCoast, isFullOn, isTradOn,
+  });
+
+  return bundle;
+}
+
+/* ═══════════════════════════════════════
+   FORMATTING
+═══════════════════════════════════════ */
+function fmt(v) {
+  if (v === null || v === undefined || isNaN(v)) return '—';
+  const a = Math.abs(v), sg = v < 0 ? '-' : '';
+  if (a >= 1e6) return sg + '$' + (a / 1e6).toFixed(a >= 10e6 ? 1 : 2) + 'M';
+  if (a >= 1e3) return sg + '$' + Math.round(a / 1e3) + 'K';
+  return sg + '$' + Math.round(a).toLocaleString();
+}
+function fmtFull(v) {
+  if (v === null || v === undefined || isNaN(v)) return '—';
+  return (v < 0 ? '-$' : '$') + Math.abs(Math.round(v)).toLocaleString();
+}
+function pct(v, dp = 2) { return (v * 100).toFixed(dp) + '%'; }
+function cap(v, lo = 0, hi = 100) { return Math.min(Math.max(v, lo), hi); }
+
+/* ═══════════════════════════════════════
+   RENDER
+═══════════════════════════════════════ */
+function render() {
+  const r = compute(S);
+  renderSummary(r);
+  renderMilestones(r);
+  renderChart(r);
+  renderBridge(r);
+  renderDebug(r);
+  syncUI();
+}
+
+function renderSummary(r) {
+  const basis = S.mode === 'real' ? 'real $' : 'nominal $';
+  const cdef  = S.country === 'US' ? US_DEF : CA_DEF;
+  document.getElementById('summary-grid').innerHTML = `
+    <div class="sitem">
+      <div class="slbl">Current Portfolio</div>
+      <div class="sval">${fmt(S.portfolio)}</div>
+      <div class="ssub">${basis}</div>
+    </div>
+    <div class="sitem">
+      <div class="slbl">Coast FI Today</div>
+      <div class="sval">${fmt(r.coastFI)}</div>
+      <div class="ssub">${basis}</div>
+    </div>
+    <div class="sitem">
+      <div class="slbl">Full FI Target</div>
+      <div class="sval">${fmt(r.fullFI)}</div>
+      <div class="ssub">${basis}</div>
+    </div>
+    <div class="sitem">
+      <div class="slbl">Trad. Retirement</div>
+      <div class="sval">${fmt(r.tradFI)}</div>
+      <div class="ssub">${basis}</div>
+    </div>
+    <div class="sitem">
+      <div class="slbl">Projected Retire Age</div>
+      <div class="sval" style="color:${r.projFullAge && r.projFullAge <= S.targetAge ? 'var(--g700)' : 'var(--t1)'}">
+        ${r.projFullAge ? r.projFullAge : '90+'}
+      </div>
+      <div class="ssub">Based on your inputs — may differ from your target retirement age.</div>
+    </div>
+  `;
+}
+
+function renderMilestones(r) {
+  // Coast FI
+  const coastProg = cap(S.portfolio / r.coastFI * 100);
+  document.getElementById('m-coast-amt').textContent   = fmt(r.coastFI);
+  document.getElementById('m-coast-desc').textContent  = `Need today to grow to Full FI (${fmt(r.fullFI)}) by age ${S.targetAge} — no contributions required.`;
+  document.getElementById('m-coast-prog').style.width  = coastProg + '%';
+  const coastEl = document.getElementById('m-coast-status');
+  if (r.isCoast) {
+    coastEl.className = 'mstatus on-track';
+    coastEl.textContent = '✓ Coast FI Achieved';
+  } else {
+    coastEl.className = 'mstatus off-track';
+    coastEl.textContent = fmt(r.coastFI - S.portfolio) + ' remaining';
+  }
+
+  // Full FI
+  const fullProg = cap(r.pfAtTarget / r.fullFI * 100);
+  document.getElementById('m-full-amt').textContent   = fmt(r.fullFI);
+  document.getElementById('m-full-desc').textContent  = `${fmt(r.spending)}/yr ÷ ${pct(S.swr)} SWR. No benefits assumed.`;
+  document.getElementById('m-full-prog').style.width  = fullProg + '%';
+  const fullEl = document.getElementById('m-full-status');
+  if (r.isFullOn) {
+    fullEl.className = 'mstatus on-track';
+    fullEl.textContent = `✓ On track by age ${S.targetAge}`;
+  } else {
+    fullEl.className = 'mstatus off-track';
+    fullEl.textContent = r.projFullAge ? `Projected age ${r.projFullAge}` : 'Not reached by 90';
+  }
+
+  // Traditional
+  const tradProg = cap(r.pfAtTarget / (r.tradFI || 1) * 100);
+  document.getElementById('m-trad-amt').textContent   = fmt(r.tradFI);
+  const cdef = S.country === 'US' ? US_DEF : CA_DEF;
+  document.getElementById('m-trad-desc').textContent  = `With ${fmt(r.annualBenefit)}/yr ${cdef.label}. Gap: ${fmt(r.gap)}/yr.`;
+  document.getElementById('m-trad-prog').style.width  = tradProg + '%';
+  const tradEl = document.getElementById('m-trad-status');
+  if (r.isTradOn) {
+    tradEl.className = 'mstatus on-track';
+    tradEl.textContent = `✓ On track by age ${S.targetAge}`;
+  } else {
+    tradEl.className = 'mstatus off-track';
+    tradEl.textContent = r.projTradAge ? `Projected age ${r.projTradAge}` : 'Not reached by 90';
+  }
+}
+
+function renderChart(r) {
+  const labels   = r.path.map(d => d.age);
+  const vals     = r.path.map(d => d.pf / 1e6);
+  const fullLine = r.path.map(() => r.fullFI / 1e6);
+  const tradLine = r.path.map(() => r.tradFI / 1e6);
+  const coastLn  = r.path.map(() => r.coastFI / 1e6);
+  const yLabel   = S.mode === 'real' ? 'Portfolio — Real $M' : 'Portfolio — Nominal $M';
+
+  const datasets = [
+    {
+      label: 'Projected Portfolio',
+      data: vals,
+      borderColor: '#14532d',
+      backgroundColor: 'rgba(20,83,45,0.06)',
+      fill: true,
+      borderWidth: 2.5,
+      tension: 0.3,
+      pointRadius: 0,
+      pointHoverRadius: 5,
+      order: 1,
+    },
+    {
+      label: 'Full FI Target',
+      data: fullLine,
+      borderColor: '#1d4ed8',
+      borderWidth: 1.5,
+      borderDash: [6, 4],
+      fill: false,
+      tension: 0,
+      pointRadius: 0,
+      pointHoverRadius: 0,
+      order: 2,
+    },
+    {
+      label: 'Traditional Ret. Target',
+      data: tradLine,
+      borderColor: '#7c3aed',
+      borderWidth: 1.5,
+      borderDash: [6, 4],
+      fill: false,
+      tension: 0,
+      pointRadius: 0,
+      pointHoverRadius: 0,
+      order: 3,
+    },
+    {
+      label: 'Coast FI Target',
+      data: coastLn,
+      borderColor: '#d97706',
+      borderWidth: 1.5,
+      borderDash: [6, 4],
+      fill: false,
+      tension: 0,
+      pointRadius: 0,
+      pointHoverRadius: 0,
+      order: 4,
+    },
+  ];
+
+  const annotations = {
+    retireLine: {
+      type: 'line',
+      xMin: S.targetAge,
+      xMax: S.targetAge,
+      borderColor: 'rgba(17,24,39,0.2)',
+      borderWidth: 1.5,
+      borderDash: [4, 3],
+      label: {
+        content: 'Target Age ' + S.targetAge,
+        display: true,
+        position: 'start',
+        yAdjust: -4,
+        font: { size: 10, family: 'Inter', weight: '600' },
+        color: 'rgba(17,24,39,0.45)',
+        backgroundColor: 'transparent',
+        borderWidth: 0,
+      },
+    },
+  };
+
+  const tooltipFmt = (val) => {
+    if (val >= 1) return '$' + val.toFixed(2) + 'M';
+    if (val >= 0.001) return '$' + (val * 1000).toFixed(0) + 'K';
+    return '$' + (val * 1e6).toFixed(0);
+  };
+
+  const chartOpts = {
+    responsive: true,
+    maintainAspectRatio: false,
+    animation: { duration: 300 },
+    interaction: { mode: 'index', intersect: false },
+    plugins: {
+      legend: { display: false },
+      annotation: { annotations },
+      tooltip: {
+        backgroundColor: 'rgba(20,30,20,0.94)',
+        titleColor: '#a7c4a7',
+        bodyColor: '#f3f4f6',
+        borderColor: 'rgba(255,255,255,0.08)',
+        borderWidth: 1,
+        padding: 12,
+        titleFont: { family: 'Inter', size: 12, weight: '600' },
+        bodyFont: { family: 'Inter', size: 12 },
+        callbacks: {
+          title: (items) => 'Age ' + items[0].label,
+          label: (item) => '  ' + item.dataset.label + ': ' + tooltipFmt(item.raw),
+        },
+      },
+    },
+    scales: {
+      x: {
+        title: { display: true, text: 'Age', color: '#9ca3af', font: { size: 11, family: 'Inter' } },
+        grid: { color: 'rgba(0,0,0,0.04)' },
+        ticks: { color: '#9ca3af', font: { size: 11 }, maxTicksLimit: 14 },
+      },
+      y: {
+        title: { display: true, text: yLabel, color: '#9ca3af', font: { size: 11, family: 'Inter' } },
+        grid: { color: 'rgba(0,0,0,0.04)' },
+        ticks: {
+          color: '#9ca3af',
+          font: { size: 11 },
+          callback: v => v >= 1 ? '$' + v.toFixed(1) + 'M' : '$' + (v * 1000).toFixed(0) + 'K',
+        },
+      },
+    },
+  };
+
+  if (fiChart) {
+    fiChart.data.labels = labels;
+    fiChart.data.datasets = datasets;
+    fiChart.options.scales.y.title.text = yLabel;
+    fiChart.options.plugins.annotation.annotations = annotations;
+    fiChart.update('none');
+  } else {
+    Chart.defaults.font.family = 'Inter, system-ui, sans-serif';
+    const ctx = document.getElementById('fi-chart').getContext('2d');
+    fiChart = new Chart(ctx, { type: 'line', data: { labels, datasets }, options: chartOpts });
+  }
+}
+
+function renderBridge(r) {
+  const cdef = S.country === 'US' ? US_DEF : CA_DEF;
+  document.getElementById('bridge-grid').innerHTML = `
+    <div class="bitem">
+      <div class="blbl">Bridge Period</div>
+      <div class="bval">${r.bridgeYrs} yr${r.bridgeYrs !== 1 ? 's' : ''}</div>
+      <div class="bsub">Age ${S.targetAge} → ${S.benefitAge} (${cdef.label} start)</div>
+    </div>
+    <div class="bitem">
+      <div class="blbl">During Bridge (per yr)</div>
+      <div class="bval">${fmt(r.spending)}</div>
+      <div class="bsub">Full spending — no ${cdef.label} yet</div>
+    </div>
+    <div class="bitem">
+      <div class="blbl">After ${cdef.label} (per yr)</div>
+      <div class="bval">${fmt(r.gap)}</div>
+      <div class="bsub">Spending minus ${fmt(r.annualBenefit)}/yr benefit</div>
+    </div>
+    <div class="bitem">
+      <div class="blbl">Portfolio at Target Age</div>
+      <div class="bval" style="color:${r.isFullOn ? 'var(--g700)' : 'var(--t1)'};">${fmt(r.pfAtTarget)}</div>
+      <div class="bsub">Projected at age ${S.targetAge}</div>
+    </div>
+  `;
+}
+
+function renderDebug(r) {
+  const rows = [
+    ['Dollar Basis', S.mode === 'real' ? "Real (today's $)" : 'Nominal (future $)'],
+    ['Annual Spending', fmtFull(r.spending)],
+    ['Annual Benefit (' + (S.country === 'US' ? 'Soc. Security' : 'CPP/OAS') + ')', fmtFull(r.annualBenefit)],
+    ['Net Spending Gap', fmtFull(r.gap)],
+    ['Effective Return', pct(r.effReturn)],
+    ['Safe Withdrawal Rate', pct(S.swr)],
+    ['SEP'],
+    ['Full FI Target', fmtFull(r.fullFI)],
+    ['Traditional Ret. Target', fmtFull(r.tradFI)],
+    ['Coast FI Target (today)', fmtFull(r.coastFI)],
+    ['SEP'],
+    ['Current Portfolio', fmtFull(S.portfolio)],
+    ['Portfolio at Age ' + S.targetAge, fmtFull(r.pfAtTarget)],
+    ['SEP'],
+    ['Projected Full FI Age', r.projFullAge ?? '90+'],
+    ['Projected Trad. Ret. Age', r.projTradAge ?? '90+'],
+    ['Coast FI Achieved Now?', r.isCoast ? 'Yes ✓' : 'No'],
+    ['Full FI on Track by ' + S.targetAge + '?', r.isFullOn ? 'Yes ✓' : 'No'],
+    ['Trad. Ret. on Track by ' + S.targetAge + '?', r.isTradOn ? 'Yes ✓' : 'No'],
+  ];
+
+  document.getElementById('debug-inner').innerHTML = rows.map(row => {
+    if (row[0] === 'SEP') return '<hr class="dsep">';
+    return `<div class="drow"><span class="dkey">${row[0]}</span><span class="dval">${row[1]}</span></div>`;
+  }).join('');
+}
+
+function syncUI() {
+  const isReal   = S.mode === 'real';
+  const cdef     = S.country === 'US' ? US_DEF : CA_DEF;
+
+  // Mode buttons
+  document.getElementById('btn-real').classList.toggle('active', isReal);
+  document.getElementById('btn-nominal').classList.toggle('active', !isReal);
+
+  // Country buttons
+  document.getElementById('btn-us').classList.toggle('active', S.country === 'US');
+  document.getElementById('btn-ca').classList.toggle('active', S.country === 'CA');
+
+  // Inflation lock
+  const inflSlider = document.getElementById('sl-inflation');
+  const inflVal    = document.getElementById('sv-inflation');
+  const lockBadge  = document.getElementById('lock-badge');
+  const activeNote = document.getElementById('mode-active-note');
+
+  if (!isReal) {
+    inflSlider.disabled = true;
+    inflSlider.value    = 0;
+    inflVal.textContent = '0% (locked)';
+    lockBadge.style.display = 'inline-flex';
+    activeNote.textContent  = 'Nominal mode: inflation is locked to 0% internally. All values are in future (nominal) dollars.';
+  } else {
+    inflSlider.disabled = false;
+    inflSlider.value    = S.inflation * 100;
+    inflVal.textContent = pct(S.inflation, 1);
+    lockBadge.style.display = 'none';
+    activeNote.textContent  = '';
+  }
+
+  // Benefits
+  document.getElementById('benefits-title').textContent = S.country === 'US' ? '🇺🇸 Social Security' : '🇨🇦 CPP / OAS';
+  ['avg', 'max', 'custom'].forEach(m => {
+    document.getElementById('bm-' + m).classList.toggle('active', S.benefitMode === m);
+  });
+  const cRow = document.getElementById('custom-benefit-row');
+  if (S.benefitMode === 'custom') {
+    cRow.style.display = 'flex';
+    document.getElementById('benefit-display').textContent = '';
+  } else {
+    cRow.style.display = 'none';
+    const amt = S.benefitMode === 'avg' ? cdef.benefitAvg : cdef.benefitMax;
+    document.getElementById('benefit-display').textContent =
+      (S.benefitMode === 'avg' ? 'Average' : 'Maximum') + ': ' + fmt(amt) + '/yr';
+  }
+  document.getElementById('benefit-note').textContent =
+    S.country === 'US'
+      ? 'Social Security income starting at age ' + cdef.benefitStartAge + '. Only reduces Traditional Retirement target — not Full FI.'
+      : 'CPP + OAS income starting at age ' + cdef.benefitStartAge + '. Only reduces Traditional Retirement target — not Full FI.';
+}
+
+/* ═══════════════════════════════════════
+   POPULATE INPUT VALUES
+═══════════════════════════════════════ */
+function populateInputs() {
+  set('i-currentAge',  S.currentAge);
+  set('i-targetAge',   S.targetAge);
+  set('i-benefitAge',  S.benefitAge);
+  set('i-stopAge',     S.stopAge);
+  set('i-portfolio',   S.portfolio);
+  set('i-monthly',     S.monthly);
+  set('i-spending',    S.spending);
+  set('i-lumpAge',     S.lumpAge);
+  set('i-lumpAmt',     S.lumpAmt);
+  set('i-customBenefit', S.customBenefit);
+  setSlider('sl-return',    'sv-return',    S.returnRate * 100, v => v.toFixed(1) + '%');
+  setSlider('sl-inflation', 'sv-inflation', S.inflation  * 100, v => v.toFixed(1) + '%');
+  setSlider('sl-swr',       'sv-swr',       S.swr        * 100, v => v.toFixed(2) + '%');
+}
+function set(id, v)  { document.getElementById(id).value = v; }
+function setSlider(slId, svId, val, fmt2) {
+  document.getElementById(slId).value    = val;
+  document.getElementById(svId).textContent = fmt2(val);
+}
+
+/* ═══════════════════════════════════════
+   EVENT WIRING
+═══════════════════════════════════════ */
+function wireEvents() {
+  const numInputs = [
+    ['i-currentAge',    'currentAge',  parseInt],
+    ['i-targetAge',     'targetAge',   parseInt],
+    ['i-benefitAge',    'benefitAge',  parseInt],
+    ['i-stopAge',       'stopAge',     parseInt],
+    ['i-portfolio',     'portfolio',   parseFloat],
+    ['i-monthly',       'monthly',     parseFloat],
+    ['i-spending',      'spending',    parseFloat],
+    ['i-lumpAge',       'lumpAge',     parseInt],
+    ['i-lumpAmt',       'lumpAmt',     parseFloat],
+    ['i-customBenefit', 'customBenefit', parseFloat],
+  ];
+  numInputs.forEach(([id, key, parser]) => {
+    document.getElementById(id).addEventListener('input', e => {
+      const v = parser(e.target.value);
+      if (!isNaN(v) && v !== null) { S[key] = v; render(); }
+    });
+  });
+
+  document.getElementById('sl-return').addEventListener('input', e => {
+    S.returnRate = parseFloat(e.target.value) / 100;
+    document.getElementById('sv-return').textContent = parseFloat(e.target.value).toFixed(1) + '%';
+    render();
+  });
+  document.getElementById('sl-inflation').addEventListener('input', e => {
+    if (S.mode !== 'real') return;
+    S.inflation = parseFloat(e.target.value) / 100;
+    document.getElementById('sv-inflation').textContent = parseFloat(e.target.value).toFixed(1) + '%';
+    render();
+  });
+  document.getElementById('sl-swr').addEventListener('input', e => {
+    S.swr = parseFloat(e.target.value) / 100;
+    document.getElementById('sv-swr').textContent = parseFloat(e.target.value).toFixed(2) + '%';
+    render();
+  });
+}
+
+/* ═══════════════════════════════════════
+   ACTIONS
+═══════════════════════════════════════ */
+function setCountry(c) {
+  S.country = c;
+  const d = c === 'US' ? US_DEF : CA_DEF;
+  S.benefitAge = d.benefitStartAge;
+  document.getElementById('i-benefitAge').value = d.benefitStartAge;
+  render();
+}
+
+function setMode(m) {
+  S.mode = m;
+  render();
+}
+
+function setBenefitMode(m) {
+  S.benefitMode = m;
+  render();
+}
+
+function toggleDebug() {
+  const panel   = document.getElementById('debug-panel');
+  const chevron = document.getElementById('debug-chevron');
+  const isOpen  = panel.classList.toggle('open');
+  chevron.textContent = isOpen ? '▼' : '▶';
+}
+
+function resetState() {
+  if (!confirm('Reset all inputs to defaults?')) return;
+  S = { ...DEFAULTS };
+  populateInputs();
+  render();
+}
+
+function copyState() {
+  const txt = JSON.stringify(S, null, 2);
+  navigator.clipboard.writeText(txt).then(() => alert('Inputs copied to clipboard.')).catch(() => {
+    const ta = document.createElement('textarea');
+    ta.value = txt;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    alert('Inputs copied to clipboard.');
+  });
+}
+
+/* ── Scenarios ── */
+function openScenarios()  { renderScList(); document.getElementById('sc-modal').classList.add('open'); }
+function closeScenarios() { document.getElementById('sc-modal').classList.remove('open'); }
+
+function saveScenario() {
+  const name = prompt('Name this scenario:', 'Scenario ' + (scenarios.length + 1));
+  if (!name) return;
+  const r = compute(S);
+  scenarios.push({
+    name,
+    snap: { ...S },
+    label: fmt(r.fullFI) + ' · age ' + (r.projFullAge ?? '90+'),
+  });
+  renderScList();
+}
+function loadScenario(i) {
+  S = { ...scenarios[i].snap };
+  populateInputs();
+  render();
+  closeScenarios();
+}
+function deleteScenario(i) {
+  if (!confirm('Delete "' + scenarios[i].name + '"?')) return;
+  scenarios.splice(i, 1);
+  renderScList();
+}
+function renderScList() {
+  const el = document.getElementById('sc-list');
+  if (!scenarios.length) {
+    el.innerHTML = '<div style="text-align:center;color:var(--t2);padding:20px 0;">No saved scenarios yet.</div>';
+    return;
+  }
+  el.innerHTML = scenarios.map((sc, i) => `
+    <div class="sc-item">
+      <div class="sc-info">
+        <div class="sc-name">${sc.name}</div>
+        <div class="sc-details">Full FI ${sc.label}</div>
+      </div>
+      <div class="sc-actions">
+        <button class="btn btn-sm" onclick="loadScenario(${i})">Load</button>
+        <button class="btn btn-sm" style="color:var(--red);border-color:var(--red);" onclick="deleteScenario(${i})">✕</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+/* ── PDF Export ── */
+async function exportPDF() {
+  const btn = document.getElementById('pdf-btn');
+  btn.textContent = '⏳ Generating…';
+  btn.disabled = true;
+  try {
+    const { jsPDF } = window.jspdf;
+    const target = document.querySelector('.wrap');
+    const canvas  = await html2canvas(target, { scale: 1.4, useCORS: true, backgroundColor: '#f4f6f4', logging: false });
+    const img     = canvas.toDataURL('image/png');
+    const pdf     = new jsPDF('p', 'mm', 'a4');
+    const w       = pdf.internal.pageSize.getWidth();
+    const h       = canvas.height * w / canvas.width;
+    const pageH   = pdf.internal.pageSize.getHeight();
+    let y = 0;
+    for (let p = 0; p < Math.ceil(h / pageH); p++) {
+      if (p > 0) pdf.addPage();
+      pdf.addImage(img, 'PNG', 0, -y, w, h);
+      y += pageH;
+    }
+    pdf.save('fi-dashboard.pdf');
+  } catch (e) {
+    alert('PDF export failed. Use browser Print → Save as PDF as a fallback.');
+    console.error(e);
+  }
+  btn.innerHTML = `<svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Export PDF`;
+  btn.disabled = false;
+}
+
+/* ═══════════════════════════════════════
+   INIT
+═══════════════════════════════════════ */
+document.addEventListener('DOMContentLoaded', () => {
+  Chart.register(window['chartjs-plugin-annotation']);
+  populateInputs();
+  wireEvents();
+  render();
+});
+</script>
+</body>
+</html>
